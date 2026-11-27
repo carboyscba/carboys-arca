@@ -41,7 +41,7 @@ const os = require('os');
 const path = require('path');
 const { execSync } = require('child_process');
 
-const VERSION = 'v16-padron-constancia';
+const VERSION = 'v17-whatsapp-oficial';
 const app = express();
 
 // ── CORS ──
@@ -50,7 +50,9 @@ const app = express();
 const ALLOWED_ORIGINS = (process.env.ARCA_ALLOWED_ORIGINS || '')
   .split(',').map(s => s.trim()).filter(Boolean);
 app.use(cors(ALLOWED_ORIGINS.length ? { origin: ALLOWED_ORIGINS } : {}));
-app.use(express.json({ limit: '1mb' }));
+// Los archivos para WhatsApp (PDF del presupuesto, imagen de una promo) llegan en base64 y pesan más.
+const jsonChico = express.json({ limit: '1mb' }), jsonArchivo = express.json({ limit: '36mb' });
+app.use((req, res, next) => (req.path === '/api/wa/archivo' ? jsonArchivo : jsonChico)(req, res, next));
 
 // ══════════════════════════════════════════════════════════════════
 // CONFIG
@@ -1017,6 +1019,9 @@ app.get('/api/padron', auth, rateLimit('padron', 30, 60000), async (req, res) =>
 });
 
 // ═══════════ START ═══════════
+// ── WhatsApp por la vía oficial (Bird). Apagado hasta que exista BIRD_API_KEY. ──
+const WA = require('./mensajes').montar(app, { auth, rateLimit, quien });
+
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`\n🧾 CarBoys ARCA Server ${VERSION}`);
@@ -1030,6 +1035,7 @@ if (require.main === module) {
     console.log(`  Entity 1: ${ENTITIES['1'].name} Cert: ${entidadDisponible('1') ? '✅' : '❌'}`);
     console.log(`  Entity 2: ${ENTITIES['2'].name} Cert: ${entidadDisponible('2') ? '✅' : '❌'}`);
     if (CONFIG_ERRORES.length) console.error(`  ❌ CONFIG: ${CONFIG_ERRORES.join(' | ')}`);
+    console.log(`  WhatsApp oficial (Bird): ${WA.cfg.configurado ? '✅ ' + WA.cfg.numero : '⏸  apagado (falta ' + WA.cfg.faltan.join(' y ') + ')'}`);
     console.log(`\n  GET  /api/health · GET /api/health/detalle · GET /api/padron?cuit=&entity=`);
     console.log(`  POST /api/auth · /api/ultimo-comprobante · /api/facturar · /api/nota-credito · /api/recuperar\n`);
   });

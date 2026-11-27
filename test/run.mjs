@@ -92,7 +92,7 @@ async function main() {
   ok(!S.timeout, 'el servidor arranca con configuración completa');
   let r = await call('/api/health', { method: 'GET', token: null, user: null });
   eq(r.status, 200, 'GET /api/health responde 200 sin autenticación');
-  ok(r.json && r.json.status === 'ok' && r.json.env === 'homologacion' && r.json.configuracionCompleta === true && /^v16/.test(r.json.version), 'health mínimo: status ok, env homologacion, versión v16', r.json);
+  ok(r.json && r.json.status === 'ok' && r.json.env === 'homologacion' && r.json.configuracionCompleta === true && /^v17/.test(r.json.version), 'health mínimo: status ok, env homologacion, versión v17', r.json);
   ok(r.json && !('entities' in r.json) && !('auth' in r.json), 'health público no expone entidades ni configuración de auth', r.json);
   r = await call('/api/health/detalle', { method: 'GET', token: null, user: null });
   eq(r.status, 401, 'GET /api/health/detalle sin token → 401');
