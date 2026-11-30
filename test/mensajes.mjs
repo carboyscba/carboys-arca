@@ -34,6 +34,7 @@ console.log('═══ errores de Bird en castellano ═══');
   eq(M.traducirError(402, {}).codigo, 'sin_saldo', 'sin saldo');
   eq(M.traducirError(422, { name: 'WhatsAppInvalidRecipient' }).codigo, 'telefono_invalido', 'teléfono inválido');
   eq(M.traducirError(401, {}).codigo, 'clave_invalida', 'clave rechazada');
+  eq(M.traducirError(403, {}).codigo, 'clave_sin_permiso', 'clave válida pero sin el permiso (ej. subir archivos)');
   ok(/datos raros/.test(M.traducirError(422, { message: 'datos raros' }).error), 'un 422 desconocido muestra el detalle');
 }
 console.log('═══ cliente contra un Bird falso ═══');

@@ -56,7 +56,8 @@ function traducirError(status, json) {
   const detalle = String(j.message || j.detail || (j.error && j.error.message) || '').slice(0, 400);
   const conocido = ERRORES[code] || ERRORES[nombre] || (status === 402 ? ERRORES.WalletInsufficientBalance : null);
   if (conocido) return { ...conocido, status, detalle, birdCode: code || nombre };
-  if (status === 401 || status === 403) return { codigo: 'clave_invalida', error: 'Bird rechazó la clave del servidor (BIRD_API_KEY).', status, detalle, birdCode: code };
+  if (status === 403) return { codigo: 'clave_sin_permiso', error: 'A la clave de Bird le falta un permiso para esto. Se agrega en Bird → Platform tools → API keys (WhatsApp, WhatsApp management y Assets, en "write").', status, detalle, birdCode: code };
+  if (status === 401) return { codigo: 'clave_invalida', error: 'Bird rechazó la clave del servidor (BIRD_API_KEY).', status, detalle, birdCode: code };
   if (status === 422) return { codigo: 'rechazado', error: 'Bird rechazó el mensaje: ' + (detalle || 'datos inválidos'), status, detalle, birdCode: code || nombre };
   if (status === 429) return { codigo: 'limite', error: 'Demasiados envíos seguidos: esperá un momento.', status, detalle, birdCode: code };
   return { codigo: 'error_bird', error: 'Bird no pudo procesar el pedido (' + status + ').', status, detalle, birdCode: code || nombre };
