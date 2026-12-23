@@ -41,7 +41,7 @@ const os = require('os');
 const path = require('path');
 const { execSync } = require('child_process');
 
-const VERSION = 'v17-whatsapp-oficial';
+const VERSION = 'v18-resenas';
 const app = express();
 
 // ── CORS ──
@@ -1021,6 +1021,8 @@ app.get('/api/padron', auth, rateLimit('padron', 30, 60000), async (req, res) =>
 // ═══════════ START ═══════════
 // ── WhatsApp por la vía oficial (Bird). Apagado hasta que exista BIRD_API_KEY. ──
 const WA = require('./mensajes').montar(app, { auth, rateLimit, quien });
+// ── Reseñas de Google: el botón del WhatsApp pasa por acá para saber quién lo tocó. ──
+const RESENA = require('./resenas').montar(app, { auth });
 
 if (require.main === module) {
   app.listen(PORT, () => {
@@ -1036,6 +1038,7 @@ if (require.main === module) {
     console.log(`  Entity 2: ${ENTITIES['2'].name} Cert: ${entidadDisponible('2') ? '✅' : '❌'}`);
     if (CONFIG_ERRORES.length) console.error(`  ❌ CONFIG: ${CONFIG_ERRORES.join(' | ')}`);
     console.log(`  WhatsApp oficial (Bird): ${WA.cfg.configurado ? '✅ ' + WA.cfg.numero : '⏸  apagado (falta ' + WA.cfg.faltan.join(' y ') + ')'}`);
+    console.log(`  Reseñas: GET /r/:codigo → ${RESENA.destino} (${RESENA.registro.cantidad} toques guardados)`);
     console.log(`\n  GET  /api/health · GET /api/health/detalle · GET /api/padron?cuit=&entity=`);
     console.log(`  POST /api/auth · /api/ultimo-comprobante · /api/facturar · /api/nota-credito · /api/recuperar\n`);
   });
