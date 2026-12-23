@@ -82,7 +82,7 @@ console.log('═══ rutas ═══');
   const [s3, j3] = await g('/api/wa/enviar', { method: 'POST', headers: { 'x-api-key': 'clave-de-prueba', 'Content-Type': 'application/json' }, body: JSON.stringify({ to: '5493511234567', texto: 'x' }) });
   eq([s3, j3.codigo], [503, 'no_configurado'], 'enviar sin configurar: 503 con explicación');
   const [s4, j4] = await g('/api/health');
-  ok(s4 === 200 && /v18/.test(j4.version), 'la facturación sigue respondiendo (health v18)', j4);
+  ok(s4 === 200 && /v19/.test(j4.version), 'la facturación sigue respondiendo (health v19)', j4);
   srv.close();
 }
 console.log(`\n══════ MENSAJES (WhatsApp oficial): ${pasadas} pasadas, ${falladas} falladas ══════`);

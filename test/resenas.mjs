@@ -52,7 +52,7 @@ console.log('═══ rutas ═══');
   const con = await (await fetch(base + '/api/resena/clics', { headers: { 'x-api-key': 'clave-de-prueba' } })).json();
   eq([con.success, con.clics.map(c => c.codigo)], [true, ['ab12cd34']], 'la app ve sólo el toque del cliente (no el de la vista previa)');
   const h = await (await fetch(base + '/api/health')).json();
-  ok(/^v18/.test(h.version), 'la facturación sigue respondiendo (health v18)', h);
+  ok(/^v19/.test(h.version), 'la facturación sigue respondiendo (health v19)', h);
   srv.close();
 }
 console.log(`\n══════ RESEÑAS: ${pasadas} pasadas, ${falladas} falladas ══════`);

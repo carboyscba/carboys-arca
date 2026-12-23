@@ -41,7 +41,7 @@ const os = require('os');
 const path = require('path');
 const { execSync } = require('child_process');
 
-const VERSION = 'v18-resenas';
+const VERSION = 'v19-listas';
 const app = express();
 
 // ── CORS ──
@@ -1023,6 +1023,8 @@ app.get('/api/padron', auth, rateLimit('padron', 30, 60000), async (req, res) =>
 const WA = require('./mensajes').montar(app, { auth, rateLimit, quien });
 // ── Reseñas de Google: el botón del WhatsApp pasa por acá para saber quién lo tocó. ──
 const RESENA = require('./resenas').montar(app, { auth });
+// ── Listas de precios (Dropbox de Borur) y vehículos (web de Wega) para el cotizador: el 10 de cada mes o a pedido. ──
+const LISTAS = require('./listas').montar(app, { auth, quien, json: jsonChico });
 
 if (require.main === module) {
   app.listen(PORT, () => {
@@ -1038,6 +1040,7 @@ if (require.main === module) {
     console.log(`  Entity 2: ${ENTITIES['2'].name} Cert: ${entidadDisponible('2') ? '✅' : '❌'}`);
     if (CONFIG_ERRORES.length) console.error(`  ❌ CONFIG: ${CONFIG_ERRORES.join(' | ')}`);
     console.log(`  WhatsApp oficial (Bird): ${WA.cfg.configurado ? '✅ ' + WA.cfg.numero : '⏸  apagado (falta ' + WA.cfg.faltan.join(' y ') + ')'}`);
+    console.log(`  Listas del cotizador: ${process.env.LISTAS_AUTO === '0' ? '⏸  automático apagado (LISTAS_AUTO=0)' : '✅ automático el 10 de cada mes'}`);
     console.log(`  Reseñas: GET /r/:codigo → ${RESENA.destino} (${RESENA.registro.cantidad} toques guardados)`);
     console.log(`\n  GET  /api/health · GET /api/health/detalle · GET /api/padron?cuit=&entity=`);
     console.log(`  POST /api/auth · /api/ultimo-comprobante · /api/facturar · /api/nota-credito · /api/recuperar\n`);
